@@ -226,3 +226,24 @@ fn density_and_themes_are_local_and_fit_a_small_viewport() {
         }
     }
 }
+
+#[test]
+fn editor_and_host_agree_on_default_submenus_and_user_overrides() {
+    let commands = [
+        Command::new("wiz.space", "Analyze"),
+        Command::new("smart.share", "Share"),
+    ];
+    let mut profile = Profile::default();
+    let groups = |p: &Profile| {
+        rows::resolve(p, &commands, &[], Some(Kind::File), false)
+            .iter()
+            .map(|r| r.group.to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(groups(&profile), ["Wiz apps", "File tools"]);
+    profile.sync(&commands);
+    assert_eq!(groups(&profile), ["Wiz apps", "File tools"]);
+    profile.items[0].favorite = true;
+    profile.items[1].group.clear();
+    assert_eq!(groups(&profile), ["", ""]);
+}

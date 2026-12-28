@@ -31,7 +31,7 @@ impl<'a> Row<'a> {
             icon: &command.label,
             program: None,
             use_installed_icon: command.id.starts_with("wiz."),
-            group: "",
+            group: super::initial_group(&command.id),
             section: Section::Main,
             enabled: command.enabled,
         }
@@ -113,6 +113,7 @@ pub(super) fn resolve<'a>(
         }
         if item.favorite {
             row.section = Section::Favorites;
+            row.group = "";
         } else {
             row.group = item.group.trim();
         }

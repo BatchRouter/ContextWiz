@@ -99,7 +99,18 @@ fn render(
     };
     let mut pick = None;
     let mut open = None;
+    // Soften the change between a group and its parent without moving hit
+    // targets. Floating pointer submenus use egui's own popup transition.
+    let inside = !nav.group.is_empty();
+    let duration = ui.style().animation_time.min(0.12);
+    let transition = ui
+        .ctx()
+        .animate_bool_with_time(id.with("group"), inside, duration);
     surface(ui, profile, |ui| {
+        if profile.theme != Theme::HighContrast && duration > 0.0 {
+            let progress = if inside { transition } else { 1.0 - transition };
+            ui.multiply_opacity(0.7 + 0.3 * progress);
+        }
         if !nav.query.is_empty() {
             ui.add(egui::Label::new(format!("Search   {}", nav.query)).truncate());
             ui.separator();

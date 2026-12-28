@@ -1,43 +1,5 @@
 use super::*;
 
-#[cfg(windows)]
-#[test]
-#[ignore = "Local inspection only. Does not invoke any menu command."]
-fn check_share_verb() {
-    use crate::windows::{Apartment, shell_menu};
-    use windows::Win32::UI::{
-        Shell::{CMF_ITEMMENU, GCS_VERBA},
-        WindowsAndMessaging::{CreatePopupMenu, DestroyMenu},
-    };
-    let _apartment = Apartment::enter().unwrap();
-    let tmp = Scratch::new();
-    let file = tmp.file("test.txt", b"sample");
-    let menu = shell_menu(&[file]).unwrap();
-    unsafe {
-        let handle = CreatePopupMenu().unwrap();
-        let count = menu.QueryContextMenu(handle, 0, 1, 0x7fff, CMF_ITEMMENU);
-        count.ok().unwrap();
-        for index in 0..(count.0 as usize & 0xffff) {
-            let mut field = [0; 512];
-            if menu
-                .GetCommandString(
-                    index,
-                    GCS_VERBA,
-                    None,
-                    windows::core::PSTR(field.as_mut_ptr()),
-                    field.len() as u32,
-                )
-                .is_ok()
-            {
-                eprintln!(
-                    "{index}: {}",
-                    String::from_utf8_lossy(&field).trim_end_matches('\0')
-                );
-            }
-        }
-        DestroyMenu(handle).unwrap();
-    }
-}
 use std::fs;
 
 pub(super) struct Scratch(pub PathBuf);

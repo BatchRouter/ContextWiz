@@ -79,13 +79,20 @@ pub(super) fn start(program: &Path, args: Vec<OsString>) -> Result<(), String> {
 }
 
 fn run(mut command: std::process::Command, stop: Receiver<()>) -> Result<String, String> {
-    let mut child = command.spawn().map_err(|e| format!("Cannot start HashWiz: {e}"))?;
+    let mut child = command
+        .spawn()
+        .map_err(|e| format!("Cannot start HashWiz: {e}"))?;
     let stdout = child.stdout.take().expect("piped stdout");
     // Drain concurrently so a full pipe cannot prevent cancellation.
-    let reader = thread::Builder::new().name("contextwiz-hash-output".into()).spawn(move || {
-        let mut bytes = vec![];
-        stdout.take(LIMIT + 1).read_to_end(&mut bytes).map(|_| bytes)
-    });
+    let reader = thread::Builder::new()
+        .name("contextwiz-hash-output".into())
+        .spawn(move || {
+            let mut bytes = vec![];
+            stdout
+                .take(LIMIT + 1)
+                .read_to_end(&mut bytes)
+                .map(|_| bytes)
+        });
     let Ok(reader) = reader else {
         let _ = child.kill();
         let _ = child.wait();
@@ -94,14 +101,23 @@ fn run(mut command: std::process::Command, stop: Receiver<()>) -> Result<String,
     loop {
         match child.try_wait() {
             Ok(Some(status)) => {
-                let bytes = reader.join().ok().and_then(Result::ok)
+                let bytes = reader
+                    .join()
+                    .ok()
+                    .and_then(Result::ok)
                     .ok_or("Cannot read the HashWiz report.")?;
                 if !status.success() {
-                    return Err(format!("HashWiz failed ({status}). Check file access and your installed version."));
+                    return Err(format!(
+                        "HashWiz failed ({status}). Check file access and your installed version."
+                    ));
                 }
                 return format_report(&bytes);
             }
-            Ok(None) if matches!(stop.recv_timeout(Duration::from_millis(100)), Err(mpsc::RecvTimeoutError::Timeout)) => {}
+            Ok(None)
+                if matches!(
+                    stop.recv_timeout(Duration::from_millis(100)),
+                    Err(mpsc::RecvTimeoutError::Timeout)
+                ) => {}
             _ => {
                 let _ = child.kill();
                 let _ = child.wait();

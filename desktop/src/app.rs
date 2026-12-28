@@ -16,7 +16,7 @@ pub struct Studio {
     pub editor: Editor,
     pub page: Page,
     playground: Playground,
-    message: Option<String>,
+    message: Option<(String, std::time::Instant)>,
     close: bool,
 }
 
@@ -69,7 +69,7 @@ impl Studio {
 
     fn feedback(&mut self, result: Result<(), String>, success: &str) {
         match result {
-            Ok(()) => self.message = Some(success.into()),
+            Ok(()) => self.message = Some((success.into(), std::time::Instant::now())),
             Err(e) => {
                 self.message = None;
                 rfd::MessageDialog::new()
@@ -83,7 +83,7 @@ impl Studio {
 
     fn save(&mut self) {
         let result = self.editor.save();
-        self.feedback(result, "Saved all profiles");
+        self.feedback(result, "Profiles saved to disk");
     }
 
     fn header(&mut self, ui: &mut Ui, wide: bool) {
@@ -159,10 +159,15 @@ impl Studio {
                 ui.ctx().send_viewport_cmd(ViewportCommand::CancelClose);
             }
         }
-        if ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::S)) {
+        if !self.playground.keyboard
+            && ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::S))
+        {
             self.save();
         }
         self.header(ui, wide);
+        if !wide && self.page != Page::Preview {
+            self.playground.keyboard = false;
+        }
         egui::Panel::bottom("status")
             .exact_size(40.)
             .frame(
@@ -182,12 +187,19 @@ impl Studio {
                     };
                     let (rect, _) = ui.allocate_exact_size(vec2(10., 10.), egui::Sense::hover());
                     ui.painter().circle_filled(rect.center(), 3.5, color);
-                    ui.add(egui::Label::new(RichText::new(&text).size(13.)).truncate())
-                        .on_hover_text(&text);
-                    if let Some(message) = &self.message
+                    let remaining = ui.available_width() - 112.;
+                    ui.scope(|ui| {
+                        ui.set_max_width(remaining);
+                        ui.add(egui::Label::new(RichText::new(&text).size(13.)).truncate())
+                            .on_hover_text(&text);
+                    });
+                    if let Some((message, started)) = &self.message
+                        && let Some(left) =
+                            std::time::Duration::from_secs(4).checked_sub(started.elapsed())
                         && ui.available_width() > 380.
                     {
                         caption(ui, message);
+                        ui.ctx().request_repaint_after(left);
                     }
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui
@@ -213,7 +225,7 @@ impl Studio {
             egui::Panel::left("order")
                 .exact_size((width * if wide { 0.265 } else { 0.39 }).clamp(278., 385.))
                 .frame(Frame::new().fill(p.panel).inner_margin(16))
-                .show_inside(ui, |ui| self.editor.list(ui));
+                .show_inside(ui, |ui| self.editor.list(ui, !self.playground.keyboard));
         }
         if wide {
             egui::Panel::right("playground")
@@ -280,6 +292,19 @@ impl Studio {
             }
             if ui.add(Button::secondary(Icon::Copy, "Duplicate")).clicked() {
                 self.editor.add_profile(self.editor.draft.current().clone());
+            }
+            if ui
+                .add_enabled(
+                    self.editor.draft.profiles.len() > 1,
+                    Button::quiet(Icon::Trash, "Remove"),
+                )
+                .clicked()
+                && confirm(
+                    "Remove this profile?",
+                    "Save to apply the removal, or reload to undo unsaved changes.",
+                )
+            {
+                self.editor.remove_profile();
             }
         });
         section(ui, Icon::Folder, "Share a profile");

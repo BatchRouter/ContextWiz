@@ -364,11 +364,23 @@ fn duplicate(source: &Path, dest: &Path) -> io::Result<()> {
 #[cfg(windows)]
 fn symlink(source: &Path, dest: &Path) -> io::Result<()> {
     use std::os::windows::fs::{symlink_dir, symlink_file};
-    if source.is_dir() {
+    let result = if source.is_dir() {
         symlink_dir(source, dest)
     } else {
         symlink_file(source, dest)
-    }
+    };
+    result.map_err(|e| {
+        if e.raw_os_error() == Some(1314) {
+            io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                format!(
+                    "Windows requires Developer Mode or permission to create symbolic links. {e}"
+                ),
+            )
+        } else {
+            e
+        }
+    })
 }
 #[cfg(unix)]
 use std::os::unix::fs::symlink;
@@ -513,7 +525,9 @@ mod tests {
             .unwrap();
         let result = changes.apply();
         #[cfg(windows)]
-        if result.as_ref().is_err_and(|e| e.contains("1314")) {
+        if result.as_ref().is_err_and(|e| e.contains("os error 1314")) {
+            assert!(!tmp.0.join("a - Link").exists());
+            assert_eq!(fs::read(&a).unwrap(), b"initial");
             eprintln!("Windows Developer Mode or symlink privilege unavailable.");
             return;
         }

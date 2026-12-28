@@ -25,19 +25,10 @@ const ICONS: &[&str] = &[
 ];
 
 impl Editor {
-    pub fn list(&mut self, ui: &mut Ui) {
+    pub fn list(&mut self, ui: &mut Ui, shortcuts: bool) {
         let p = palette(ui.ctx());
-        ui.horizontal(|ui| {
-            heading(ui, "Menu order");
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if ui
-                    .add(Button::icon(Icon::Plus, "Add custom action"))
-                    .clicked()
-                {
-                    self.add_action();
-                }
-            });
-        });
+        ui.add_space(8.);
+        heading(ui, "Menu order");
         let items = &self.draft.current().items;
         caption(
             ui,
@@ -47,7 +38,8 @@ impl Editor {
                 items.len()
             ),
         );
-        ui.add(wiz_ui::SearchField::new(&mut self.query, "Find a command").shortcut());
+        let search = wiz_ui::SearchField::new(&mut self.query, "Find a command");
+        ui.add(if shortcuts { search.shortcut() } else { search });
         let query = self.query.to_lowercase();
         let mut reorder = None;
         let mut count = 0;
@@ -115,7 +107,9 @@ impl Editor {
                                     .circle_filled(pos2(x + i, y + off), 1., p.muted);
                             }
                         }
-                        let key = if item.icon.is_empty() {
+                        let key = if item.custom.is_some() && item.icon.is_empty() {
+                            "Open"
+                        } else if item.icon.is_empty() {
                             self.catalog
                                 .iter()
                                 .find(|c| c.id == item.id)
@@ -226,22 +220,43 @@ impl Editor {
                 }
             });
         });
-        caption(
-            ui,
-            &format!("Command {} of {}   ·   {}", index + 1, items.len(), item.id),
-        );
+        let origin = if item.custom.is_some() {
+            "Custom program"
+        } else if item.id.starts_with("host.") {
+            "Provided by the app"
+        } else if item.id.starts_with("wiz.") {
+            "Wiz integration"
+        } else {
+            "Built-in action"
+        };
+        ui.label(
+            egui::RichText::new(format!(
+                "Command {} of {}   ·   {origin}",
+                index + 1,
+                items.len()
+            ))
+            .size(13.)
+            .color(palette(ui.ctx()).muted),
+        )
+        .on_hover_text(&item.id);
         if let Some(to) = move_to {
             self.reorder(index, to);
             return;
         }
         let item = &mut self.draft.current_mut().items[index];
+        let original = self.catalog.iter().find(|c| c.id == item.id);
         ui.add_space(4.);
         ui.horizontal_wrapped(|ui| {
             wiz_ui::checkbox(ui, &mut item.visible, "Visible");
             wiz_ui::checkbox(ui, &mut item.favorite, "Favorite");
-            wiz_ui::checkbox(ui, &mut item.advanced, "Advanced");
+            if original.is_some_and(|c| c.advanced) {
+                ui.add_enabled_ui(false, |ui| wiz_ui::checkbox(ui, &mut true, "Advanced"))
+                    .response
+                    .on_disabled_hover_text("This command is always advanced in the host app.");
+            } else {
+                wiz_ui::checkbox(ui, &mut item.advanced, "Advanced");
+            }
         });
-        let original = self.catalog.iter().find(|c| c.id == item.id);
         section(ui, Icon::Edit, "Presentation");
         field(
             ui,
@@ -315,7 +330,9 @@ fn rules(ui: &mut Ui, item: &mut Item) {
                 ui.label("Max");
                 ui.add(egui::DragValue::new(&mut rule.max_count));
             });
-            if rule.max_count > 0 && rule.min_count > rule.max_count {
+            if rule.kind == Kind::Folder && !rule.extensions.trim().is_empty() {
+                ui.colored_label(p.warning, "Clear file extensions to match folders.");
+            } else if rule.max_count > 0 && rule.min_count > rule.max_count {
                 ui.colored_label(p.danger, "Maximum must be at least the minimum.");
             } else {
                 caption(ui, "Set a limit to 0 to leave it open.");

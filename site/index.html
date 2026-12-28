@@ -86,18 +86,28 @@
       <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.0/SHA256SUMS">SHA-256 checksums ↗</a>
     </div>
   </section>
-  <section class="frame split studio" aria-labelledby="profiles">
-    <div>
+  <section class="frame studio" aria-labelledby="profiles">
+    <div class="studio-intro">
       <h2 id="profiles">One profile for each workflow</h2>
       <p>Put your favorite commands first, hide the ones you skip and choose a theme and row spacing. Export your profile as JSON to reuse it on another machine.</p>
     </div>
-    <div>
-      <h3>Bring your own tools</h3>
-      <p>Add a program and pass it the selected path. Set a rule so your image editor appears for PNG files and your terminal appears for folders.</p>
-      <h3>Try a selection</h3>
-      <p>Switch between sample selections in Studio to check the menu before saving. Compatible apps combine your profile with their own commands.</p>
-      <h3>Go further with Wiz apps</h3>
-      <p>Compare two files or copy a Markdown link. With the matching tools installed, you can also open a folder in TermWiz or inspect its disk usage in SpaceWiz.</p>
+    <a class="studio-screen" href="studio.png">
+      <img src="studio.png" width="1240" height="810" alt="ContextWiz Studio’s command list, editor and live playground">
+      <span>View full-size screenshot ↗</span>
+    </a>
+    <div class="features">
+      <div>
+        <h3>Bring your own tools</h3>
+        <p>Set a rule so your image editor appears for PNG files and your terminal appears for folders. Review imported commands before trusting them.</p>
+      </div>
+      <div>
+        <h3>Try a selection</h3>
+        <p>Switch between sample selections in the playground. Type to search, try shortcuts and hold Shift to reveal advanced commands.</p>
+      </div>
+      <div>
+        <h3>Go further with Wiz apps</h3>
+        <p>Compare two files or copy a Markdown link. With the matching tools installed, open a folder in TermWiz or inspect its disk usage in SpaceWiz.</p>
+      </div>
     </div>
   </section>
   <section class="frame split" aria-labelledby="native">
@@ -118,13 +128,14 @@
     <div>
       <h2 id="add">Build with Rust</h2>
       <p>Embed the Apache 2.0 engine in an egui 0.34.3 app with Rust 1.92 or newer. The library works independently of Studio.</p>
-      <a href="https://github.com/BatchRouter/ContextWiz#integrate">Integration guide ↗</a>
+      <a href="https://github.com/BatchRouter/ContextWiz/blob/main/docs/hosts.md">Profile integration guide ↗</a>
+      <p><a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.0/contextwiz-icons-0.2.0.zip">Product icons ↓</a></p>
     </div>
     <div class="code">
       <h3>Cargo.toml</h3>
       <pre data-wiz-copy><code>[dependencies]
 contextwiz = { git = "https://github.com/BatchRouter/ContextWiz.git", tag = "v0.2.0" }</code></pre>
-      <h3>Attach a menu to an egui response</h3>
+      <h3>Attach a basic menu to an egui response</h3>
       <p>Pass absolute paths for the selection. Skip native actions in virtual folders and read-only pickers. On Windows, pass the owning window’s HWND as an <code>isize</code> on its UI thread.</p>
       <pre data-wiz-copy><code>fn file_menu(
     response: &amp;egui::Response,

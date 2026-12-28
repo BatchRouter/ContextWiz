@@ -125,7 +125,10 @@ fn draw(painter: &Painter, at: Pos2, color: Color32, label: &str) {
             ]);
             painter.circle_stroke(at, 1.5, pen);
         }
-        "Search files…" => {
+        "Search files…"
+        | "Find similar names with SearchWiz"
+        | "Search inside with GrepWiz…"
+        | "Used by…" => {
             painter.circle_stroke(p(-1.5, -1.5), 4.5, pen);
             line(p(2., 2.), p(6., 6.));
         }
@@ -333,6 +336,7 @@ mod tests {
         let center = pos2(20., 20.);
         let slot = Rect::from_center_size(center, vec2(15., 15.));
         let layer = LayerId::new(Order::Foreground, Id::new("symbols"));
+        let catalog = crate::catalog();
         for label in [
             "Open",
             "Open with",
@@ -370,7 +374,10 @@ mod tests {
             "Arrange the icons",
             "Background and widgets",
             "Settings",
-        ] {
+        ]
+        .into_iter()
+        .chain(catalog.iter().map(|command| command.label.as_str()))
+        {
             let output = ctx.run_ui(Default::default(), |ui| {
                 draw(
                     &ui.ctx().layer_painter(layer),

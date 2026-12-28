@@ -28,6 +28,17 @@ pub struct Command {
     pub advanced: bool,
 }
 
+/// Keep less common operations one level down until the user chooses
+/// where to put them. An explicitly empty group always means the root.
+fn initial_group(id: &str) -> &'static str {
+    match id {
+        "smart.preview" | "smart.compare" | "smart.folder" => "",
+        _ if id.starts_with("smart.") => "File tools",
+        _ if id.starts_with("wiz.") => "Wiz apps",
+        _ => "",
+    }
+}
+
 impl Command {
     pub fn new(id: impl Into<String>, label: impl Into<String>) -> Self {
         Self {
@@ -164,6 +175,7 @@ impl Profile {
                 let mut item = Item::new(&cmd.id, &cmd.label);
                 item.shortcut.clone_from(&cmd.shortcut);
                 item.advanced = cmd.advanced;
+                item.group = initial_group(&cmd.id).into();
                 self.items.push(item);
             } else if let Some(item) = self
                 .items

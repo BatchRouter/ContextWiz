@@ -6,6 +6,8 @@ pub struct Editor {
     pub catalog: Vec<Command>,
     pub draft: Profiles,
     saved: Profiles,
+    // Track the disk profile behind each draft through deletions and renames.
+    origins: Vec<Option<usize>>,
     pub selected: usize,
     pub query: String,
     pub reveal: bool,
@@ -23,6 +25,7 @@ impl Editor {
         Self {
             catalog,
             saved: draft.clone(),
+            origins: (0..draft.profiles.len()).map(Some).collect(),
             draft,
             selected: 0,
             query: String::new(),
@@ -57,7 +60,17 @@ impl Editor {
             suffix += 1;
         }
         self.draft.profiles.push(profile);
+        self.origins.push(None);
         self.switch(self.draft.profiles.len() - 1);
+    }
+
+    pub fn remove_profile(&mut self) {
+        if self.draft.profiles.len() > 1 {
+            let index = self.draft.active;
+            self.draft.profiles.remove(index);
+            self.origins.remove(index);
+            self.switch(index.min(self.draft.profiles.len() - 1));
+        }
     }
 
     pub fn reset(&mut self) {
@@ -67,6 +80,7 @@ impl Editor {
         };
         profile.sync(&self.catalog);
         *self.draft.current_mut() = profile;
+        self.origins[self.draft.active] = None;
         self.switch(self.draft.active);
     }
 
@@ -81,7 +95,6 @@ impl Editor {
             args: vec!["{path}".into()],
             ..Default::default()
         });
-        item.icon = "Open in Terminal".into();
         self.selected = items.len();
         items.push(item);
         self.query.clear();
@@ -122,6 +135,9 @@ impl Editor {
     }
 
     pub fn export(&self, path: &Path) -> Result<(), String> {
+        if Profiles::path().is_ok_and(|store| store == path) {
+            return Err("Choose an export location outside the active profile store.".into());
+        }
         let json = self.draft.current().export()?;
         // Never allow an export to overwrite the shared store or follow a symlink.
         use std::io::Write;
@@ -142,7 +158,8 @@ impl Editor {
         for (i, profile) in latest.profiles.iter_mut().enumerate() {
             profile.sync(&self.catalog);
             if let Some(saved) = self.saved.profiles.get(i) {
-                if let Some(draft) = merged.profiles.get_mut(i)
+                if let Some(index) = self.origins.iter().position(|origin| *origin == Some(i))
+                    && let Some(draft) = merged.profiles.get_mut(index)
                     && draft.recent == saved.recent
                 {
                     draft.recent.clone_from(&profile.recent);
@@ -163,8 +180,18 @@ impl Editor {
         if let Some(e) = &self.load_error {
             return Err(e.clone());
         }
+        let mut names = std::collections::HashSet::new();
+        for profile in &self.draft.profiles {
+            if !names.insert(profile.name.trim().to_lowercase()) {
+                return Err(format!(
+                    "Choose a distinct name for each profile. The name {} is used more than once.",
+                    profile.name
+                ));
+            }
+        }
         let merged = Profiles::update(|latest| self.merged(latest))?;
         self.saved = merged.clone();
+        self.origins = (0..merged.profiles.len()).map(Some).collect();
         self.draft = merged;
         Ok(())
     }
@@ -213,6 +240,57 @@ mod tests {
         e.switch(0);
         assert_eq!(e.draft.current().items.len(), e.catalog.len() + 1);
         assert!(e.dirty());
+    }
+
+    #[test]
+    fn exported_program_is_disabled_on_import_and_existing_files_are_preserved() {
+        let mut e = editor();
+        e.add_action();
+        let index = e.selected;
+        let program = e.draft.current_mut().items[index].custom.as_mut().unwrap();
+        program.executable = std::env::current_exe().unwrap().display().to_string();
+        program.trusted = true;
+        e.draft.current_mut().record("custom.1");
+        let path = std::env::temp_dir().join(format!(
+            "contextwiz-export-{}-{}.json",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        e.export(&path).unwrap();
+        assert!(e.export(&path).is_err());
+        e.import(&path).unwrap();
+        std::fs::remove_file(path).unwrap();
+        let imported = e.draft.current();
+        assert!(imported.recent.is_empty());
+        assert!(!imported.items[index].custom.as_ref().unwrap().trusted);
+        assert!(
+            e.draft.profiles[0].items[index]
+                .custom
+                .as_ref()
+                .unwrap()
+                .trusted
+        );
+    }
+
+    #[test]
+    fn removing_an_earlier_profile_keeps_recents_with_their_owner() {
+        let mut disk = Profiles::default();
+        disk.profiles.push(Profile {
+            name: "Work".into(),
+            ..Default::default()
+        });
+        let mut e = Editor::new(Ok(disk.clone()));
+        e.remove_profile();
+        disk.profiles[0].record("host.copy");
+        disk.profiles[1].record("host.open");
+        let merged = e.merged(disk).unwrap();
+        assert_eq!(merged.current().name, "Work");
+        assert_eq!(merged.current().recent, ["host.open"]);
+        e.remove_profile();
+        assert_eq!(e.draft.profiles.len(), 1);
     }
 
     #[test]

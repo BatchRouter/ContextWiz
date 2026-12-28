@@ -48,11 +48,28 @@ pub(super) fn load(program: &Path) -> Option<ColorImage> {
     {
         return None;
     }
-    let mut name = path.as_os_str().encode_wide().collect::<Vec<_>>();
+    // Shell paths use backslashes even when the host constructed a PathBuf
+    // with portable '/' components.
+    let mut name = path
+        .as_os_str()
+        .encode_wide()
+        .map(|unit| {
+            if unit == u16::from(b'/') {
+                u16::from(b'\\')
+            } else {
+                unit
+            }
+        })
+        .collect::<Vec<_>>();
     if name.contains(&0) {
         return None;
     }
     name.push(0);
+    // Overlapping first calls to SHGetFileInfoW on separate STAs can return
+    // a null icon for a valid executable. Serialize Shell extraction, never
+    // the UI, and keep the apartment alive until its HICON is released.
+    static EXTRACT: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _guard = EXTRACT.lock().unwrap_or_else(|e| e.into_inner());
     let _apartment = crate::windows::Apartment::enter().ok()?;
     let mut info = SHFILEINFOW::default();
     let status = unsafe {
@@ -111,7 +128,12 @@ fn render(icon: HICON) -> Option<ColorImage> {
                         .then(|| std::slice::from_raw_parts(bytes, BYTES).to_vec())
                 };
                 if let (Some(mut black), Some(white)) = (draw(0), draw(255)) {
-                    for (dst, src) in black.chunks_exact_mut(4).zip(white.chunks_exact(4)) {
+                    for (dst, src) in black
+                        .as_chunks_mut::<4>()
+                        .0
+                        .iter_mut()
+                        .zip(white.as_chunks::<4>().0)
+                    {
                         dst[3] = 255 - src[1].saturating_sub(dst[1]);
                         dst.swap(0, 2);
                     }

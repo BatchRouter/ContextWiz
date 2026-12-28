@@ -17,7 +17,7 @@ The command names below identify executables. Each argument is passed individual
 | `wiz.grep` | Files or folders | `gwz desktop PATHS` | Content search with the locations selected |
 | `wiz.term` | One file or folder | `termwiz FOLDER` | Terminal in the selected folder or file’s parent |
 | `wiz.sort` | One folder | `sortwiz FOLDER` | Organization preview |
-| `wiz.note` | One Markdown file | `notewiz PARENT` | Containing folder as a vault. NoteWiz accepts a vault directory, so choose the file in the sidebar. |
+| `wiz.note` | One `.md` file | `notewiz PARENT` | Containing folder as a vault. NoteWiz accepts a vault directory, so choose the file in the sidebar. |
 | `wiz.exe` | One `.ewz` or `.ewiz` package | `ExeWiz --manage PACKAGE` | Package review. Passing a bare package could run it. |
 
 The supported desktop arguments were checked against the application entry points for [SpaceWiz](https://github.com/BatchRouter/SpaceWiz/blob/dev/src/main.rs), [SearchWiz](https://github.com/BatchRouter/SearchWiz/blob/dev/src/bin/searchwiz.rs), [CopyWiz](https://github.com/BatchRouter/CopyWiz/blob/dev/crates/copywiz-desktop/src/main.rs), [ZipWiz](https://github.com/BatchRouter/ZipWiz/blob/dev/crates/desktop/src/main.rs), [HashWiz](https://github.com/BatchRouter/HashWiz/blob/dev/src/cli.rs), [GrepWiz](https://github.com/BatchRouter/GrepWiz#quick-start), [TermWiz](https://github.com/BatchRouter/TermWiz/blob/main/src/main.rs), [SortWiz](https://github.com/BatchRouter/SortWiz/blob/dev/src/main.rs), the local NoteWiz `src/main.rs`, and [ExeWiz](https://github.com/BatchRouter/ExeWiz/blob/dev/src/desktop.rs).

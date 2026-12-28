@@ -30,7 +30,7 @@ fn main() -> Result<(), String> {
             if path.exists()
                 || !path
                     .extension()
-                    .is_some_and(|e| e.eq_ignore_ascii_case("png"))
+                    .is_some_and(|e| e.eq_ignore_ascii_case(std::ffi::OsStr::new("png")))
             {
                 return Err("Choose a new .png file.".into());
             }
@@ -71,7 +71,6 @@ fn main() -> Result<(), String> {
             }))
         }),
     )
-    .map_err(|e| e.to_string())
 }
 
 struct Window {

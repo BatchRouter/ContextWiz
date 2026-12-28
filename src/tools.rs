@@ -167,9 +167,7 @@ impl<'a> Selection<'a> {
                 .chain(all())
                 .collect(),
             "wiz.term" if single => vec![folder()?.to_str()?.into()],
-            "wiz.note"
-                if single && self.files_only && has_extension(first, &["md", "markdown"]) =>
-            {
+            "wiz.note" if single && self.files_only && has_extension(first, &["md"]) => {
                 vec![folder()?.into()]
             }
             // A bare package argument can execute it, even when already approved.

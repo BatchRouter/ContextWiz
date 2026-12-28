@@ -16,7 +16,7 @@ path = "src/main.rs"
 [dependencies]
 contextwiz = { path = ".." }
 eframe = { version = "=0.34.3", default-features = false, features = ["default_fonts", "glow", "accesskit", "wayland", "x11"] }
-wiz-ui = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "08fe60b4aafebab03a8443aed1ab4bdd6606a379", features = ["window"] }
+wiz-ui = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "b06f703e614d0c22d9ce2803d550a06e2d779ea9", features = ["window"] }
 rfd = "0.17.2"
 
 [target.'cfg(windows)'.build-dependencies]

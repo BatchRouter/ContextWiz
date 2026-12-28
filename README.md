@@ -1,10 +1,22 @@
-<h1><img src="assets/contextwiz.svg" width="38" alt=""> ContextWiz</h1>
+<p align="center"><img src=".github/wiz-mark.svg" width="96" height="96" alt=""></p>
+<h1 align="center">ContextWiz</h1>
+<p align="center">Design and try right-click menus for files and folders before sharing them with compatible Wiz apps.</p>
 
-Design a right-click menu for files and folders. Pin commands, hide clutter and create rules for different selections. Try the result in the standalone editor before saving a profile for compatible Wiz apps.
+<a id="install-the-editor"></a>
 
-[Website](https://batchrouter.github.io/ContextWiz/) · [Release notes](docs/releases/0.2.0.md) · [Rust API](#integrate) · [Product icons](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.0/contextwiz-icons-0.2.0.zip)
+## Install
 
-## Install the editor
+**Windows x64, Linux x64 and macOS 12 or later · ExeWiz**
+
+Download [ContextWiz-Setup.ewz](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.0/ContextWiz-Setup.ewz) and check its [SHA-256](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.0/SHA256SUMS). In a terminal with [ExeWiz](https://github.com/BatchRouter/ExeWiz/releases/latest) on your PATH, run this from the download folder.
+
+```sh
+ewiz install ContextWiz-Setup.ewz
+```
+
+Open **ContextWiz** and check that the menu playground opens. You can also use a portable archive.
+
+[Website](https://batchrouter.github.io/ContextWiz/) · [Manual](https://batchrouter.github.io/DocWiz/contextwiz/) · [Release notes](docs/releases/0.2.0.md) · [Rust API](#integrate) · [Product icons](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.0/contextwiz-icons-0.2.0.zip)
 
 | System | Download |
 | --- | --- |
@@ -17,12 +29,18 @@ Verify downloads against [SHA256SUMS](https://github.com/BatchRouter/ContextWiz/
 
 Open the EWZ package in ExeWiz or extract the archive for your system and launch ContextWiz. The editor runs on demand. Saving changes the menu in applications that use the ContextWiz 0.2 profile API. It leaves Explorer, Finder and other system menus alone.
 
-## Try a profile
+<a id="try-a-profile"></a>
+
+## Quick start
 
 1. Choose a density and theme. Move a command near the top or mark it as a favorite.
 2. Assign a submenu and limit a command to a file extension, folders or a specific selection size.
 3. Test the selection in the playground. Try searching by typing, navigating with the arrow keys and holding Shift for advanced actions.
 4. Save the profile, then open a file menu in a compatible host. Commands depend on the host, selection and [installed Wiz applications](docs/integrations.md).
+
+## Features
+
+Pin favorite commands, hide actions you rarely use and choose which items appear for a selection. The [integration list](docs/integrations.md) describes the available actions.
 
 Custom actions take an absolute program path and a list of individual arguments. Use `{path}` for the first selected item, `{paths}` for all items as separate arguments and `{dir}` for the first folder or file's parent. Review programs and arguments before trusting them. Imported commands start disabled. Exported profiles can contain local paths and arguments, so keep secrets out of them.
 
@@ -64,10 +82,36 @@ Pass absolute paths to real files and folders. Omit native actions for virtual i
 - **Linux** looks up installed applications and compatible KDE service menus when the submenu opens. A service tied to a specific file manager may be unavailable.
 - **macOS 12 and later** offer registered applications through Launch Services. Finder extensions are outside its scope.
 
-## Development
+<a id="development"></a>
 
-Run `cargo run --locked -p contextwiz-studio` to open the desktop app. Run `cargo test --workspace --locked` for the engine and editor.
+## Build from source
+
+Use Git, stable Rust 1.92 or newer and the native build tools for your platform. From the repository root, build and test both the menu engine and the editor.
+
+```sh
+cargo build --workspace --locked
+cargo test --workspace --locked
+cargo run --locked -p contextwiz-studio
+```
 
 See [Contributing](CONTRIBUTING.md) for local checks and [Security](SECURITY.md) for private reporting.
 
-[Apache License 2.0](LICENSE) · [DesignWiz product mark](https://github.com/BatchRouter/DesignWiz)
+### Live development
+
+Use a disposable account with test files and a blank profile. Saving a profile changes menus in compatible apps. Leave custom commands disabled during the preview. Save all work before editing. On Windows, a rebuild can close the old window without prompting.
+
+Check out [CoreWiz](https://github.com/BatchRouter/CoreWiz) beside ContextWiz. From the CoreWiz folder, run [live mode](https://github.com/BatchRouter/CoreWiz/blob/dev/AI/instructions/live.md) with Python 3.10 or later in a POSIX shell.
+
+```sh
+python3 scripts/live.py ContextWiz --from .. --folder ../ContextWiz
+```
+
+On Windows, replace `python3` with `py -3`. Save a source change and check the new window after the rebuild. Close the window to stop the watcher.
+
+## The Wiz family
+
+[BatchRouter](https://batchrouter.com) makes ContextWiz and the [Wiz tools](https://batchrouter.github.io/StartWiz/). [CoreWiz](https://github.com/BatchRouter/CoreWiz) provides the shared development tools. [DesignWiz](https://github.com/BatchRouter/DesignWiz) supplies the editor controls and product artwork.
+
+## License
+
+[Apache License 2.0](LICENSE) · [Notices](NOTICE) · [DesignWiz product mark](https://github.com/BatchRouter/DesignWiz)

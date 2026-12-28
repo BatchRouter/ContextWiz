@@ -1,0 +1,19 @@
+name = "ContextWiz"
+id = "com.batchrouter.ContextWiz"
+publisher = "BatchRouter <hello@batchrouter.com>"
+publisher-url = "https://batchrouter.com"
+summary = "Design and preview file context menus"
+description = "Edit menu profiles, customize commands and preview actions for selected files and folders."
+git-libraries = ["BatchRouter/CoreWiz", "BatchRouter/DesignWiz"]
+systems = ["windows-x64", "linux-x64", "macos-apple-silicon", "macos-intel"]
+leave-out = ["install.ps1", "install.sh", "-setup.exe", ".deb", ".rpm", ".AppImage", ".dmg", ".pkg"]
+
+# The default Cargo package is the embeddable engine. Ship the Studio member.
+[own]
+windows = ["python3 scripts/package.py {system} {target}"]
+linux = ["python3 scripts/package.py {system} {target}"]
+macos = ["python3 scripts/package.py {system} {target}"]
+universal = ["python3 scripts/package.py universal"]
+
+[test]
+install = ["python3 scripts/check-archive.py {archive}"]

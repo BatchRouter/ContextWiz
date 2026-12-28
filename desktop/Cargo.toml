@@ -1,0 +1,23 @@
+[package]
+name = "contextwiz-studio"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.92"
+description = "Menu editor and interactive playground for ContextWiz"
+license = "Apache-2.0"
+authors = ["BatchRouter"]
+repository = "https://github.com/BatchRouter/ContextWiz"
+publish = false
+
+[[bin]]
+name = "contextwiz"
+path = "src/main.rs"
+
+[dependencies]
+contextwiz = { path = ".." }
+eframe = { version = "=0.34.3", default-features = false, features = ["default_fonts", "glow", "accesskit", "wayland", "x11"] }
+wiz-ui = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "08fe60b4aafebab03a8443aed1ab4bdd6606a379", features = ["window"] }
+rfd = "0.17.2"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = { version = "0.1", default-features = false }

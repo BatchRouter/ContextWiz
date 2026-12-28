@@ -44,12 +44,16 @@ fn draw(painter: &Painter, at: Pos2, color: Color32, label: &str) {
             path(&[(1., -6.), (6., -6.), (6., -1.)]);
             line(p(6., -6.), p(-1., 1.));
         }
-        "Open in TermWiz" | "Open in Terminal" | "Open a terminal here" => {
+        "Open in TermWiz"
+        | "Open TermWiz here"
+        | "Copy shell-safe path"
+        | "Open in Terminal"
+        | "Open a terminal here" => {
             frame(p(-6., -5.), p(6., 5.));
             path(&[(-3., -2.), (-1., 0.), (-3., 2.)]);
             line(p(1., 2.), p(3., 2.));
         }
-        "Open as administrator" => {
+        "Open as administrator" | "Review installer in ExeWiz…" => {
             path(&[
                 (0., -6.),
                 (5., -4.),
@@ -63,8 +67,12 @@ fn draw(painter: &Painter, at: Pos2, color: Color32, label: &str) {
             ]);
             path(&[(-2., 0.), (0., 2.), (3., -2.)]);
         }
-        "Show in Finder" | "Show in folder" | "Open as a folder" => folder(),
-        "Copy" | "Copy path" | "Copy the path" => {
+        "Show in Finder"
+        | "Show in folder"
+        | "Open as a folder"
+        | "Open containing folder"
+        | "Open Markdown folder in NoteWiz" => folder(),
+        "Copy" | "Copy path" | "Copy the path" | "Copy relative path…" | "Duplicate…" => {
             frame(p(-2., -2.), p(6., 6.));
             path(&[(-5., 2.), (-5., -5.), (2., -5.)]);
         }
@@ -103,7 +111,7 @@ fn draw(painter: &Painter, at: Pos2, color: Color32, label: &str) {
             ]);
             line(p(2., -4.), p(4., -2.));
         }
-        "Quick look" | "View" => {
+        "Quick look" | "Quick preview" | "View" => {
             path(&[
                 (-6., 0.),
                 (-3., -3.),
@@ -159,7 +167,7 @@ fn draw(painter: &Painter, at: Pos2, color: Color32, label: &str) {
             ]);
             dot(-3., -3.);
         }
-        "Transfers" => {
+        "Transfers" | "Advanced copy or move in CopyWiz…" => {
             for sign in [-1., 1.] {
                 line(p(-6. * sign, -3. * sign), p(6. * sign, -3. * sign));
                 path(&[
@@ -194,7 +202,7 @@ fn draw(painter: &Painter, at: Pos2, color: Color32, label: &str) {
             ]);
             path(&[(5., -6.), (5., -1.), (0., -1.)]);
         }
-        "Folder sizes" => {
+        "Folder sizes" | "Analyze with SpaceWiz" => {
             for (x, height) in [(-5., 4.), (0., 8.), (5., 11.)] {
                 frame(p(x - 1., 5. - height), p(x + 1., 5.));
             }
@@ -238,7 +246,7 @@ fn draw(painter: &Painter, at: Pos2, color: Color32, label: &str) {
             line(p(-4., -4.), p(4., 4.));
             line(p(4., -4.), p(-4., 4.));
         }
-        "Arrange the icons" | "Edit widgets" => {
+        "Arrange the icons" | "Organize with SortWiz…" | "Edit widgets" => {
             for x in [-6., 1.] {
                 for y in [-6., 1.] {
                     frame(p(x, y), p(x + 5., y + 5.));
@@ -255,6 +263,59 @@ fn draw(painter: &Painter, at: Pos2, color: Color32, label: &str) {
                 line(p(-6., y), p(x - 2., y));
                 line(p(x + 2., y), p(6., y));
                 painter.circle_stroke(p(x, y), 2., pen);
+            }
+        }
+        "Copy Markdown link" | "Create symbolic link…" | "Create hard link…" => {
+            path(&[
+                (-2., -3.),
+                (-4., -3.),
+                (-6., -1.),
+                (-6., 1.),
+                (-4., 3.),
+                (-2., 3.),
+            ]);
+            path(&[
+                (2., -3.),
+                (4., -3.),
+                (6., -1.),
+                (6., 1.),
+                (4., 3.),
+                (2., 3.),
+            ]);
+            line(p(-3., 0.), p(3., 0.));
+        }
+        "Compare two files" => {
+            frame(p(-6., -5.), p(-1., 5.));
+            frame(p(1., -5.), p(6., 5.));
+            line(p(-4., -2.), p(-3., -2.));
+            line(p(3., 1.), p(4., 1.));
+        }
+        "Share…" => {
+            for (x, y) in [(-4., 0.), (4., -4.), (4., 4.)] {
+                painter.circle_stroke(p(x, y), 1.8, pen);
+            }
+            for sign in [-1., 1.] {
+                line(p(-2., sign), p(2., 3. * sign));
+            }
+        }
+        "Extract here"
+        | "Extract to named folder"
+        | "Extract to…"
+        | "Extract with ZipWiz…"
+        | "Compress to a ZIP"
+        | "Compress with ZipWiz…" => {
+            frame(p(-5., -6.), p(5., 6.));
+            for i in 0..4 {
+                let x = if i % 2 == 0 { -1.5 } else { 0. };
+                let y = -4. + 2. * i as f32;
+                line(p(x, y), p(x + 1.5, y));
+            }
+            line(p(-1., 4.), p(1., 4.));
+        }
+        "Calculate hashes with HashWiz" => {
+            for d in [-2.5, 2.5] {
+                line(p(d + 1., -6.), p(d - 1., 6.));
+                line(p(-6., d), p(6., d));
             }
         }
         _ => {}

@@ -27,7 +27,7 @@ h1 {
   margin: 1.3rem 0;
   font-size: var(--wiz-h1);
   line-height: 1.05;
-  letter-spacing: var(--wiz-h1-spacing);
+  letter-spacing: -.04em;
   text-wrap: balance;
 }
 em { display: block; color: var(--blue); font-style: normal; }

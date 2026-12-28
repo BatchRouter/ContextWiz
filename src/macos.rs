@@ -51,13 +51,6 @@ fn handlers(paths: &[PathBuf]) -> Result<Vec<PathBuf>, String> {
     Ok(apps)
 }
 
-#[derive(Clone)]
-struct Applications {
-    selection: Vec<PathBuf>,
-    frame: u64,
-    apps: Result<Vec<PathBuf>, String>,
-}
-
 pub(super) fn native_menu(
     ui: &mut Ui,
     paths: &[PathBuf],
@@ -73,45 +66,31 @@ pub(super) fn native_menu(
     }
     let mut picked = None;
     crate::submenu(ui, "Open with", |ui| {
-        // Refresh on each new popup, without re-querying Launch Services on
-        // every paint while the user is deciding.
-        let id = ui.id().with("contextwiz-apps");
-        let frame = ui.ctx().cumulative_frame_nr();
-        let mut found = ui
-            .data_mut(|d| d.remove_temp::<Option<Applications>>(id))
-            .flatten()
-            .filter(|known| known.selection == paths && frame <= known.frame + 1)
-            .unwrap_or_else(|| Applications {
-                selection: paths.to_vec(),
-                frame,
-                apps: handlers(paths),
-            });
-        found.frame = frame;
-        match &found.apps {
-            Err(message) => {
-                ui.weak(message);
-            }
-            Ok(apps) if apps.is_empty() => {
-                ui.weak("No common application for this selection.");
-            }
-            Ok(apps) => {
-                egui::ScrollArea::vertical()
-                    .max_height(320.0)
-                    .show(ui, |ui| {
-                        for app in apps {
-                            let name = app.file_stem().unwrap_or(app.as_os_str()).to_string_lossy();
-                            if crate::button(ui, &name, "", true)
-                                .on_hover_text(app.display().to_string())
-                                .clicked()
-                            {
-                                picked = Some(open(paths, app));
-                                ui.close();
-                            }
-                        }
-                    });
-            }
+        let Some(apps) = crate::native_icons::installed(ui, paths, |selection| {
+            objc2::rc::autoreleasepool(|_| handlers(selection))
+        }) else {
+            return;
+        };
+        if apps.is_empty() {
+            ui.weak("No common application for this selection.");
+            return;
         }
-        ui.data_mut(|d| d.insert_temp(id, Some(found)));
+        egui::ScrollArea::vertical()
+            .max_height(320.0)
+            .show(ui, |ui| {
+                for app in apps.iter() {
+                    let name = app.file_stem().unwrap_or(app.as_os_str()).to_string_lossy();
+                    let icon = crate::native_icons::visible_icon(ui, app);
+                    if crate::icon_button(ui, &name, icon.as_ref(), true)
+                        .on_hover_text(app.display().to_string())
+                        .clicked()
+                    {
+                        picked = Some(open(paths, app));
+                        ui.close();
+                        break;
+                    }
+                }
+            });
     });
     picked
 }

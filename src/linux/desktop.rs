@@ -48,9 +48,12 @@ impl Entry {
         Some(main)
     }
 
-    pub fn application(&self) -> Option<String> {
+    pub fn application(&self) -> Option<(String, Option<PathBuf>)> {
         let main = self.header()?;
-        (value(main, "Type") == "Application").then(|| name(main))?
+        if value(main, "Type") != "Application" {
+            return None;
+        }
+        Some((name(main)?, icon(main)))
     }
 
     pub fn services(
@@ -90,15 +93,28 @@ impl Entry {
                 label = format!("{submenu} › {label}");
             }
             if let Some((program, args)) = expand(value(group, "Exec"), paths) {
+                let artwork = icon(group)
+                    .or_else(|| icon(main))
+                    .or_else(|| Path::new(&program).file_name().map(PathBuf::from));
                 actions.push(Action {
                     program,
                     args,
                     label,
+                    icon: artwork,
                 });
             }
         }
         actions
     }
+}
+
+fn icon(group: &Group) -> Option<PathBuf> {
+    let name = group.get("Icon")?.replace("\\s", " ");
+    let path = PathBuf::from(&name);
+    // Desktop entries specify an absolute path or a theme icon name.
+    (!name.contains(char::is_control)
+        && (path.is_absolute() || path.file_name() == Some(path.as_os_str())))
+    .then_some(path)
 }
 
 fn name(group: &Group) -> Option<String> {

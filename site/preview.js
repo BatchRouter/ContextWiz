@@ -2,6 +2,8 @@
   "use strict";
 
   const platforms = document.querySelector(".platforms");
+  const files = document.querySelector(".files");
+  const appearance = document.querySelector(".appearance");
   const commands = document.querySelector(".popup");
   const status = document.querySelector("figcaption");
   const more = commands.querySelector('[data-command="more"] span');
@@ -9,30 +11,48 @@
   const shortcuts = commands.querySelectorAll("kbd");
   const systems = {
     windows: {
-      shortcuts: ["Enter", "Space", "F2"],
+      shortcuts: ["Enter", "F2"],
       menu: "More actions…",
-      description: "Windows opens its Shell menu for ContextWiz.svg. Hold Shift to request extra actions."
+      description: "Windows opens its Shell menu. Hold Shift to request extra actions."
     },
     linux: {
-      shortcuts: ["Enter", "Space", "F2"],
+      shortcuts: ["Enter", "F2"],
       menu: "More actions",
-      description: "Linux looks up installed SVG viewers and compatible KDE services for this file."
+      description: "Linux looks up installed apps and compatible KDE services for the selection."
     },
     mac: {
-      shortcuts: ["Return", "Space", "⌘ R"],
+      shortcuts: ["Return", "⌘ R"],
       menu: "Open with",
-      description: "On macOS 12 or later, Launch Services lists apps that can open this SVG."
+      description: "On macOS 12 or later, Launch Services lists apps for the selection."
     }
   };
-  const hints = {
-    open: "The host app opens ContextWiz.svg in its preferred viewer.",
-    preview: "The host app shows a preview of the ContextWiz mark.",
-    copy: "The host app copies the full path of ContextWiz.svg to the clipboard.",
-    rename: "The host app starts editing the file name and handles any naming conflicts.",
-    finder: "Finder opens the Artwork folder with ContextWiz.svg selected."
+  const actions = {
+    image: ["Edit image", "Open Cover.png in your preferred image editor."],
+    text: ["Edit text", "Open Notes.txt in your preferred text editor."],
+    folder: ["Open in terminal", "Start your terminal in the Originals folder."]
   };
   let current = systems.windows;
+  let selected = files.querySelector('[aria-pressed="true"]');
   platforms.hidden = false;
+  appearance.hidden = false;
+  files.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    selected.setAttribute("aria-pressed", "false");
+    selected = button;
+    selected.setAttribute("aria-pressed", "true");
+    const [label, hint] = actions[selected.dataset.file];
+    commands.querySelector('[data-command="custom"] span').textContent = label;
+    status.textContent = "Sample rule · " + hint;
+  });
+
+  appearance.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const enabled = commands.classList.toggle(button.dataset.option);
+    button.setAttribute("aria-pressed", String(enabled));
+  });
+
   platforms.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
@@ -51,7 +71,15 @@
   commands.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
-    const command = button.dataset.command;
-    status.textContent = command === "more" ? current.description : hints[command];
+    const name = selected.textContent;
+    const hints = {
+      open: "Open " + name + " in the host app.",
+      custom: actions[selected.dataset.file][1],
+      copy: "Copy the full path of " + name + " to the clipboard.",
+      rename: "Change the name of " + name + " in the host app.",
+      finder: "Reveal " + name + " in the Artwork folder in Finder.",
+      more: current.description
+    };
+    status.textContent = "Preview · " + hints[button.dataset.command];
   });
 })();

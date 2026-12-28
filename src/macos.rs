@@ -72,7 +72,7 @@ pub(super) fn native_menu(
         return None;
     }
     let mut picked = None;
-    ui.menu_button("Open with", |ui| {
+    crate::submenu(ui, "Open with", |ui| {
         // Refresh on each new popup, without re-querying Launch Services on
         // every paint while the user is deciding.
         let id = ui.id().with("contextwiz-apps");

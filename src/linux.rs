@@ -62,7 +62,7 @@ pub fn native_menu(
         return None;
     }
     let mut outcome = None;
-    ui.menu_button("More actions", |ui| {
+    crate::submenu(ui, "More actions", |ui| {
         let id = ui.id().with("contextwiz-installed");
         let ctx = ui.ctx();
         let now = ctx.cumulative_frame_nr();

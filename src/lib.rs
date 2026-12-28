@@ -47,7 +47,8 @@ pub fn menu<R>(ui: &mut Ui, contents: impl FnOnce(&mut Ui) -> R) -> R {
 
 /// Draw a command without closing its popup. Pass an empty shortcut to omit it.
 pub fn button(ui: &mut Ui, label: &str, shortcut: &str, enabled: bool) -> Response {
-    let icon = Atom::custom(ui.next_auto_id().with("symbol"), vec2(15.0, 15.0));
+    let id = ui.next_auto_id().with("symbol");
+    let icon = Atom::custom(id, vec2(15.0, 15.0));
     let mut button = Button::new((icon, label))
         .min_size(vec2(ui.min_rect().width(), 25.0))
         .corner_radius(5)
@@ -55,11 +56,15 @@ pub fn button(ui: &mut Ui, label: &str, shortcut: &str, enabled: bool) -> Respon
     if !shortcut.is_empty() {
         button = button.shortcut_text(shortcut);
     }
-    let response = ui.add_enabled(enabled, button);
-    if ui.is_rect_visible(response.rect) {
-        icons::paint(ui, &response, label);
-    }
-    response
+    // Paint in the same enabled scope as the text, using egui's actual icon
+    // slot even when a host changes alignment, padding or button frames.
+    ui.add_enabled(enabled, |ui: &mut Ui| {
+        let row = button.atom_ui(ui);
+        if let Some(slot) = row.rect(id) {
+            icons::paint(ui, &row.response, slot.center(), label);
+        }
+        row.response
+    })
 }
 
 /// Draw a command, closing the popup and returning true when activated.
@@ -75,6 +80,18 @@ pub fn item(ui: &mut Ui, label: &str, shortcut: &str, enabled: bool) -> bool {
 /// Separate groups of related actions.
 pub fn separator(ui: &mut Ui) {
     ui.separator();
+}
+
+// Keep egui's hover-to-open behavior and submenu indicator while reserving
+// the same leading space as the host's commands.
+#[cfg(any(target_os = "linux", target_os = "macos", test))]
+fn submenu(ui: &mut Ui, label: &str, contents: impl FnOnce(&mut Ui)) {
+    let slot = Atom::custom(ui.next_auto_id().with("symbol"), vec2(15.0, 15.0));
+    let row = ui.menu_button((slot, label), contents).response;
+    if ui.is_rect_visible(row.rect) {
+        let center = row.rect.left_center() + vec2(ui.spacing().button_padding.x + 7.5, 0.0);
+        icons::paint(ui, &row, center, label);
+    }
 }
 
 /// Show platform commands for the current filesystem selection. Pass absolute

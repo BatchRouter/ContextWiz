@@ -23,8 +23,53 @@ use std::path::PathBuf;
 
 use egui::{Atom, Button, Response, Ui, vec2};
 
+pub mod actions;
+pub mod engine;
 mod icons;
+mod native_icons;
+pub mod tools;
+pub use native_icons::program_icon;
 
+mod selection;
+pub use selection::{catalog, dialogs, selection_menu};
+
+/// Draw a built-in outline icon using the current foreground and interaction state.
+pub fn paint_icon(ui: &Ui, response: &Response, center: egui::Pos2, label: &str) {
+    icons::paint(ui, response, center, label);
+}
+
+/// Draw an application row without closing the menu.
+pub fn icon_button(
+    ui: &mut Ui,
+    label: &str,
+    texture: Option<&egui::TextureHandle>,
+    enabled: bool,
+) -> Response {
+    let Some(texture) = texture else {
+        return button(ui, label, "", enabled);
+    };
+    let icon = egui::Image::new((texture.id(), vec2(15., 15.)));
+    let row = Button::new((icon, label))
+        .min_size(vec2(ui.min_rect().width(), 25.))
+        .corner_radius(5)
+        .frame_when_inactive(false);
+    ui.add_enabled(enabled, row)
+}
+
+/// Present an application in a menu, using a cached texture when available.
+pub fn icon_item(
+    ui: &mut Ui,
+    label: &str,
+    texture: Option<&egui::TextureHandle>,
+    enabled: bool,
+) -> bool {
+    if icon_button(ui, label, texture, enabled).clicked() {
+        ui.close();
+        true
+    } else {
+        false
+    }
+}
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(target_os = "macos")]

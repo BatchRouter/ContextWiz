@@ -46,10 +46,10 @@ pub fn native_menu(
         .transpose()
 }
 
-struct Apartment;
+pub(super) struct Apartment;
 
 impl Apartment {
-    fn enter() -> Result<Self> {
+    pub(super) fn enter() -> Result<Self> {
         // S_FALSE also requires a matching CoUninitialize on this thread.
         unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) }.ok()?;
         Ok(Self)
@@ -87,7 +87,7 @@ impl Drop for Item {
     }
 }
 
-fn shell_menu(paths: &[PathBuf]) -> Result<IContextMenu> {
+pub(super) fn shell_menu(paths: &[PathBuf]) -> Result<IContextMenu> {
     if paths.is_empty() || u32::try_from(paths.len()).is_err() {
         return Err(Error::from_hresult(E_INVALIDARG));
     }

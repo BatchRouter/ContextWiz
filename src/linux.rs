@@ -1,5 +1,5 @@
 //! Installed desktop handlers and KDE service menus. Discovery runs only while
-//! the submenu is requested, off the UI thread, and refreshes on its next open.
+//! the submenu is requested, off the UI thread, with short-lived reuse.
 mod desktop;
 #[cfg(test)]
 mod tests;
@@ -10,14 +10,15 @@ use std::ffi::OsString;
 use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
-use std::sync::{Arc, OnceLock};
 use std::thread;
+use std::time::{Duration, Instant};
 
 use desktop::Entry;
 
 #[derive(Clone)]
 struct Action {
     label: String,
+    icon: Option<PathBuf>,
     program: OsString,
     args: Vec<OsString>,
 }
@@ -46,13 +47,6 @@ struct Options {
     services: Vec<Action>,
 }
 
-#[derive(Clone)]
-struct Pending {
-    paths: Vec<PathBuf>,
-    frame: u64,
-    result: Arc<OnceLock<Result<Options, String>>>,
-}
-
 pub fn native_menu(
     ui: &mut egui::Ui,
     paths: &[PathBuf],
@@ -63,46 +57,10 @@ pub fn native_menu(
     }
     let mut outcome = None;
     crate::submenu(ui, "More actions", |ui| {
-        let id = ui.id().with("contextwiz-installed");
-        let ctx = ui.ctx();
-        let now = ctx.cumulative_frame_nr();
-        let mut pending = ctx.data(|d| d.get_temp::<Pending>(id));
-        if pending
-            .as_ref()
-            .is_none_or(|job| job.paths != paths || now > job.frame + 1)
-        {
-            let paths = paths.to_vec();
-            let result = Arc::new(OnceLock::new());
-            pending = Some(Pending {
-                paths: paths.clone(),
-                frame: now,
-                result: result.clone(),
-            });
-            let repaint = ctx.clone();
-            let worker = thread::Builder::new()
-                .name("contextwiz-actions".into())
-                .spawn(move || {
-                    let _ = result.set(discover(&paths, &data_dirs()));
-                    repaint.request_repaint();
-                });
-            if worker.is_err() {
-                ui.weak("Couldn’t check installed actions.");
-                return;
-            }
-        }
-        let Some(mut pending) = pending else { return };
-        pending.frame = now;
-        ctx.data_mut(|data| data.insert_temp(id, pending.clone()));
-        let options = match pending.result.get() {
-            None => {
-                ui.weak("Checking installed actions…");
-                return;
-            }
-            Some(Err(message)) => {
-                ui.weak(message);
-                return;
-            }
-            Some(Ok(options)) => options,
+        let Some(options) = crate::native_icons::installed(ui, paths, |selection| {
+            discover(selection, &data_dirs())
+        }) else {
+            return;
         };
         if options.apps.is_empty() && options.services.is_empty() {
             ui.weak("No other actions for this selection.");
@@ -121,7 +79,11 @@ pub fn native_menu(
                     }
                     ui.weak(heading);
                     for action in actions {
-                        if crate::item(ui, &action.label, "", true) {
+                        let icon = action
+                            .icon
+                            .as_deref()
+                            .and_then(|path| crate::native_icons::visible_icon(ui, path));
+                        if crate::icon_item(ui, &action.label, icon.as_ref(), true) {
                             outcome = Some(action.launch());
                             return;
                         }
@@ -132,7 +94,7 @@ pub fn native_menu(
     outcome
 }
 
-fn data_dirs() -> Vec<PathBuf> {
+pub(super) fn data_dirs() -> Vec<PathBuf> {
     let home = env::var_os("XDG_DATA_HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
@@ -146,23 +108,78 @@ fn data_dirs() -> Vec<PathBuf> {
         .collect()
 }
 
-fn gio(args: &[&str], paths: &[PathBuf]) -> Option<String> {
-    let out = Command::new("gio")
-        .args(args)
-        .args(paths)
-        .env("LC_ALL", "C.UTF-8")
+// Drain stdout while the child runs. A broken GIO backend cannot consume
+// the whole worker pool indefinitely or allocate unlimited output.
+fn output(command: &mut Command, deadline: Instant) -> Option<String> {
+    use std::{
+        io::Read,
+        os::{fd::OwnedFd, unix::net::UnixStream},
+    };
+    if Instant::now() >= deadline {
+        return None;
+    }
+    let (mut reader, writer) = UnixStream::pair().ok()?;
+    let mut child = command
+        .stdout(Stdio::from(OwnedFd::from(writer)))
+        .stderr(Stdio::null())
         .stdin(Stdio::null())
-        .output()
+        .spawn()
         .ok()?;
-    out.status
-        .success()
-        .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+    // Drop the parent's copy so EOF arrives when the child closes stdout.
+    command.stdout(Stdio::null());
+    let mut read = || {
+        let mut bytes = Vec::new();
+        let mut buf = [0; 8192];
+        loop {
+            let remaining = deadline.checked_duration_since(Instant::now())?;
+            reader.set_read_timeout(Some(remaining)).ok()?;
+            let n = reader.read(&mut buf).ok()?;
+            if n == 0 {
+                break;
+            }
+            if bytes.len() + n > 1024 * 1024 {
+                return None;
+            }
+            bytes.extend_from_slice(&buf[..n]);
+        }
+        loop {
+            if let Some(status) = child.try_wait().ok()? {
+                return status
+                    .success()
+                    .then(|| String::from_utf8_lossy(&bytes).into_owned());
+            }
+            if Instant::now() >= deadline {
+                return None;
+            }
+            thread::sleep(Duration::from_millis(2));
+        }
+    };
+    let result = read();
+    if result.is_none() {
+        let _ = child.kill();
+        let _ = child.wait();
+    }
+    result
 }
 
-fn content_types(paths: &[PathBuf]) -> Option<BTreeSet<String>> {
+fn gio(args: &[&str], paths: &[PathBuf], deadline: Instant) -> Option<String> {
+    output(
+        Command::new("gio")
+            .args(args)
+            .args(paths)
+            .env("LC_ALL", "C.UTF-8"),
+        deadline,
+    )
+}
+
+fn content_types(paths: &[PathBuf], deadline: Instant) -> Option<BTreeSet<String>> {
     let mut types = BTreeSet::new();
     for chunk in paths.chunks(64) {
-        let output = gio(&["info", "-a", "standard::content-type", "--"], chunk)?;
+        let output = gio(
+            &["info", "-a", "standard::content-type", "--"],
+            chunk,
+            deadline,
+        )?;
         let entries = output
             .lines()
             .filter_map(|line| line.strip_prefix("  standard::content-type: "))
@@ -175,9 +192,9 @@ fn content_types(paths: &[PathBuf]) -> Option<BTreeSet<String>> {
     Some(types)
 }
 
-fn handlers(mime: &str) -> BTreeSet<String> {
+fn handlers(mime: &str, deadline: Instant) -> BTreeSet<String> {
     let mut ids = BTreeSet::new();
-    if let Some(output) = gio(&["mime", mime], &[]) {
+    if let Some(output) = gio(&["mime", mime], &[], deadline) {
         for line in output.lines() {
             let id = line.rsplit_once(": ").map_or(line, |(_, id)| id).trim();
             if id.ends_with(".desktop") && !id.contains('/') {
@@ -190,12 +207,13 @@ fn handlers(mime: &str) -> BTreeSet<String> {
 
 fn discover(paths: &[PathBuf], dirs: &[PathBuf]) -> Result<Options, String> {
     let mut options = Options::default();
-    let types = content_types(paths);
+    let deadline = Instant::now() + Duration::from_secs(5);
+    let types = content_types(paths, deadline);
     if let Some(types) = &types {
         // Only offer applications registered to open every type in the selection.
         let common = types
             .iter()
-            .map(|mime| handlers(mime))
+            .map(|mime| handlers(mime, deadline))
             .reduce(|mut common, next| {
                 common.retain(|id| next.contains(id));
                 common
@@ -212,11 +230,12 @@ fn discover(paths: &[PathBuf], dirs: &[PathBuf]) -> Result<Options, String> {
             let Some(entry) = Entry::read(&file) else {
                 continue;
             };
-            if let Some(label) = entry.application() {
+            if let Some((label, icon)) = entry.application() {
                 let mut args = vec![OsString::from("launch"), file.into_os_string()];
                 args.extend(paths.iter().map(|p| p.as_os_str().to_owned()));
                 options.apps.push(Action {
                     label,
+                    icon: icon.or_else(|| id.strip_suffix(".desktop").map(PathBuf::from)),
                     program: "gio".into(),
                     args,
                 });

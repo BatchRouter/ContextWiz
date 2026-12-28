@@ -272,10 +272,10 @@ unsafe extern "system" fn forward(
                     return out;
                 }
             }
-            Some(Handler::V2(menu)) if msg != WM_MENUCHAR => {
-                if unsafe { menu.HandleMenuMsg(msg, w, l) }.is_ok() {
-                    return LRESULT(isize::from(draw));
-                }
+            Some(Handler::V2(menu))
+                if msg != WM_MENUCHAR && unsafe { menu.HandleMenuMsg(msg, w, l) }.is_ok() =>
+            {
+                return LRESULT(isize::from(draw));
             }
             _ => {}
         }

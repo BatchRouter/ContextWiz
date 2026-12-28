@@ -1,13 +1,15 @@
 [package]
 name = "contextwiz"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.92"
 authors = ["BatchRouter"]
 description = "Shared file context menus for Wiz applications with native desktop actions"
 license = "Apache-2.0"
 repository = "https://github.com/BatchRouter/ContextWiz"
+homepage = "https://batchrouter.github.io/ContextWiz/"
 readme = "README.md"
+exclude = ["/site", "/.github"]
 
 [dependencies]
 egui = { version = "0.34.3", default-features = false }

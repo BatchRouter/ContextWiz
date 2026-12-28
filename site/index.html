@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>ContextWiz — File context menus for Rust and egui</title>
+  <meta name="description" content="Add file commands and native desktop actions to an egui app. Try the ContextWiz menu for Windows, Linux and macOS and copy the Rust setup.">
+  <link rel="canonical" href="https://batchrouter.github.io/ContextWiz/">
+  <link rel="icon" href="assets/contextwiz.svg" type="image/svg+xml">
+  <!-- wiz:assets -->
+  <!-- /wiz:assets -->
+  <link rel="stylesheet" href="style.css">
+  <script defer src="preview.js"></script>
+</head>
+<body data-wiz-product="contextwiz">
+<!-- wiz:header -->
+<!-- /wiz:header -->
+<main id="main" tabindex="-1">
+  <section class="frame hero" aria-labelledby="headline">
+    <div>
+      <a class="version" href="https://github.com/BatchRouter/ContextWiz/releases/tag/v0.1.1">ContextWiz v0.1.1 ↗</a>
+      <h1 id="headline">File menus <em>for egui apps.</em></h1>
+      <p>Put your own right-click commands beside native desktop actions, with compact icons and keyboard hints on every platform.</p>
+      <div class="actions">
+        <a class="primary" href="#setup">Add to Cargo.toml</a>
+        <a href="https://github.com/BatchRouter/ContextWiz/blob/main/src/lib.rs">Rust API ↗</a>
+      </div>
+    </div>
+    <figure aria-label="Sample menu for a single file">
+      <div class="platforms" role="group" aria-label="Preview operating system" hidden>
+        <button aria-pressed="true" data-system="windows">Windows</button>
+        <button aria-pressed="false" data-system="linux">Linux</button>
+        <button aria-pressed="false" data-system="mac">macOS</button>
+      </div>
+      <div class="desktop">
+        <div class="folder" aria-hidden="true">
+          <div class="path"><img src="assets/folder.svg" alt=""> Project <span>›</span> Artwork</div>
+          <div><img src="assets/folder.svg" alt="">Originals</div>
+          <div class="selected"><img src="assets/contextwiz.svg" alt="">ContextWiz.svg</div>
+          <div><img src="assets/file-image.svg" alt="">Cover.png</div>
+          <div><img src="assets/file-image.svg" alt="">Palette.png</div>
+          <div><img src="assets/file-text.svg" alt="">Notes.txt</div>
+        </div>
+        <div class="popup" role="group" aria-label="Example file commands">
+          <button data-command="open"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg>Open<kbd>Enter</kbd></button>
+          <button data-command="preview"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><path d="m10 10 4 4"/></svg>Quick look<kbd>Space</kbd></button>
+          <hr>
+          <button data-command="copy"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="6" width="8" height="8" rx="1.5"/><path d="M3 10V3h7"/></svg>Copy path</button>
+          <button data-command="rename"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 11 9-9 2 2-9 9H3z"/></svg>Rename<kbd>F2</kbd></button>
+          <hr>
+          <button data-command="more"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h.1M8 8h.1M13 8h.1" stroke-width="2.5"/></svg><span>More actions…</span></button>
+          <button data-command="finder" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg>Show in Finder</button>
+        </div>
+      </div>
+      <figcaption role="status">Menu preview only. Choose a command to see what the app would do.</figcaption>
+    </figure>
+  </section>
+  <section class="frame split" aria-labelledby="native">
+    <div>
+      <h2 id="native">Desktop actions</h2>
+      <p>Your app handles commands like Rename and Copy path. ContextWiz looks up additional actions for the selected files when the user asks for them.</p>
+    </div>
+    <dl>
+      <dt>Windows</dt>
+      <dd>More actions opens the Windows Shell menu, including compatible extensions. Hold Shift for extra commands.</dd>
+      <dt>Linux</dt>
+      <dd>More actions lists installed applications and compatible KDE services. Some services require a specific file manager.</dd>
+      <dt>macOS</dt>
+      <dd>Show in Finder reveals the selection. On macOS 12 and later, Open with lists apps registered for every selected item. Finder extensions stay in Finder.</dd>
+    </dl>
+  </section>
+  <section class="frame split" id="setup" aria-labelledby="add">
+    <div>
+      <h2 id="add">Add ContextWiz</h2>
+      <p>Use Rust 1.92 or newer and egui 0.34.3. ContextWiz ships inside your app under the Apache 2.0 license.</p>
+      <a href="https://github.com/BatchRouter/ContextWiz#integrate">Integration guide ↗</a>
+    </div>
+    <div class="code">
+      <h3>Cargo.toml</h3>
+      <pre data-wiz-copy><code>[dependencies]
+contextwiz = { git = "https://github.com/BatchRouter/ContextWiz.git", tag = "v0.1.1" }</code></pre>
+      <h3>Attach a menu to an egui response</h3>
+      <p>Pass absolute paths for the selection. Skip native actions in virtual folders and read-only pickers. On Windows, pass the owning window’s HWND as an <code>isize</code> on its UI thread.</p>
+      <pre data-wiz-copy><code>fn file_menu(
+    response: &amp;egui::Response,
+    paths: &amp;[std::path::PathBuf],
+    owner: isize,
+) {
+    response.context_menu(|ui| {
+        contextwiz::menu(ui, |ui| {
+            let single = paths.len() == 1;
+            if contextwiz::item(ui, "Copy path", "", single) {
+                let text = paths[0].to_string_lossy();
+                ui.ctx().copy_text(text.into_owned());
+            }
+            let result = contextwiz::native_menu(ui, paths, owner);
+            if let Some(Err(message)) = result {
+                eprintln!("{message}");
+            }
+        });
+    });
+}</code></pre>
+    </div>
+  </section>
+</main>
+<!-- wiz:footer -->
+<!-- /wiz:footer -->
+</body>
+</html>

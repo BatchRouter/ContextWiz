@@ -4,9 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>ContextWiz — Design your right-click menu</title>
-  <meta name="description" content="Build file menus for Wiz apps. Try the interactive preview, download the profile editor for Windows, Linux or macOS, or bring ContextWiz to your Rust app.">
+  <title>ContextWiz Studio | Edit right-click menus for Wiz apps</title>
+  <meta name="description" content="Customize file and folder context menus in compatible Wiz apps. Try the interactive preview or download ContextWiz Studio for Windows, Linux and macOS.">
   <link rel="canonical" href="https://batchrouter.github.io/ContextWiz/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ContextWiz">
+  <meta property="og:title" content="ContextWiz Studio | Edit right-click menus for Wiz apps">
+  <meta property="og:description" content="Customize file and folder context menus in compatible Wiz apps. Try the interactive preview or download ContextWiz Studio for Windows, Linux and macOS.">
+  <meta property="og:url" content="https://batchrouter.github.io/ContextWiz/">
+  <meta property="og:image" content="https://batchrouter.github.io/ContextWiz/studio.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1240">
+  <meta property="og:image:height" content="810">
+  <meta property="og:image:alt" content="ContextWiz Studio showing a command list, the editor and an interactive file menu preview.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ContextWiz Studio | Edit right-click menus for Wiz apps">
+  <meta name="twitter:description" content="Customize file and folder context menus in compatible Wiz apps. Try the interactive preview or download ContextWiz Studio for Windows, Linux and macOS.">
+  <meta name="twitter:image" content="https://batchrouter.github.io/ContextWiz/studio.png">
+  <meta name="twitter:image:alt" content="ContextWiz Studio showing a command list, the editor and an interactive file menu preview.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ContextWiz Studio",
+    "url": "https://batchrouter.github.io/ContextWiz/",
+    "description": "Customize file and folder context menus in compatible Wiz apps. Try the interactive preview or download ContextWiz Studio for Windows, Linux and macOS.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": ["Windows", "Linux", "macOS"],
+    "softwareVersion": "0.2.3",
+    "screenshot": "https://batchrouter.github.io/ContextWiz/studio.png",
+    "downloadUrl": "https://batchrouter.github.io/ContextWiz/#setup",
+    "license": "https://github.com/BatchRouter/ContextWiz/blob/main/LICENSE",
+    "publisher": {"@type": "Organization", "name": "BatchRouter", "url": "https://batchrouter.com"},
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+  }
+  </script>
   <link rel="icon" href="assets/contextwiz.svg" type="image/svg+xml">
   <!-- wiz:assets -->
   <!-- /wiz:assets -->
@@ -19,8 +51,8 @@
 <main id="main" tabindex="-1">
   <section class="frame hero" aria-labelledby="headline">
     <div>
-      <a class="version" href="https://github.com/BatchRouter/ContextWiz/releases/tag/v0.2.2"><img src="assets/contextwiz.svg" alt="" width="28" height="28"> ContextWiz 0.2.2 ↗</a>
-      <h1 id="headline">Your right-click.<em>Your rules.</em></h1>
+      <a class="version" href="https://github.com/BatchRouter/ContextWiz/releases/tag/v0.2.3"><img src="assets/contextwiz.svg" alt="" width="28" height="28"> ContextWiz 0.2.3 ↗</a>
+      <h1 id="headline">Design your <em>right-click menu</em></h1>
       <p>Design file menus for compatible Wiz apps. Pick what appears for a folder, a photo or a group of files, then try it in the live preview.</p>
       <div class="actions">
         <a class="primary" href="#setup">Download Studio <span aria-hidden="true">↓</span></a>
@@ -66,24 +98,24 @@
       <h2 id="download">Get ContextWiz Studio</h2>
       <p>The standalone editor saves profiles for apps that use ContextWiz. Your system’s file manager keeps its own menus.</p>
       <p>Already use <a href="https://batchrouter.github.io/ExeWiz/">ExeWiz</a>? Open this package with it to install Studio.</p>
-      <a class="package" href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.2/ContextWiz-Setup.ewz">Download .ewz ↓</a>
+      <a class="package" href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/ContextWiz-Setup.ewz">Download .ewz ↓</a>
     </div>
     <div class="downloads">
       <h3>Portable downloads</h3>
       <div>
-        <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.2/contextwiz-windows-x64.zip">Windows <span>x64 · ZIP ↓</span></a>
+        <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/contextwiz-windows-x64.zip">Windows <span>x64 · ZIP ↓</span></a>
         <p>Extract the ZIP and open <code>contextwiz.exe</code>.</p>
       </div>
       <div>
-        <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.2/contextwiz-linux-x64.tar.gz">Linux <span>x64 · TAR.GZ ↓</span></a>
+        <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/contextwiz-linux-x64.tar.gz">Linux <span>x64 · TAR.GZ ↓</span></a>
         <p>Extract the archive. Run <code>./contextwiz</code> from that folder.</p>
       </div>
       <div>
-        <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.2/contextwiz-macos-apple-silicon.tar.gz">macOS <span>Apple silicon · TAR.GZ ↓</span></a>
-        <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.2/contextwiz-macos-intel.tar.gz">macOS <span>Intel · TAR.GZ ↓</span></a>
+        <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/contextwiz-macos-apple-silicon.tar.gz">macOS <span>Apple silicon · TAR.GZ ↓</span></a>
+        <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/contextwiz-macos-intel.tar.gz">macOS <span>Intel · TAR.GZ ↓</span></a>
         <p>On macOS 12 or later, extract the archive and move <code>ContextWiz.app</code> to Applications. The app is locally signed and has no Apple notarization.</p>
       </div>
-      <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.2/SHA256SUMS">SHA-256 checksums ↗</a>
+      <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/SHA256SUMS">SHA-256 checksums ↗</a>
     </div>
   </section>
   <section class="frame studio" aria-labelledby="profiles">
@@ -129,12 +161,12 @@
       <h2 id="add">Build with Rust</h2>
       <p>Embed the Apache 2.0 engine in an egui 0.34.3 app with Rust 1.92 or newer. The library works independently of Studio.</p>
       <a href="https://github.com/BatchRouter/ContextWiz/blob/main/docs/hosts.md">Profile integration guide ↗</a>
-      <p><a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.2/contextwiz-icons-0.2.2.zip">Product icons ↓</a></p>
+      <p><a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/contextwiz-icons-0.2.3.zip">Product icons ↓</a></p>
     </div>
     <div class="code">
       <h3>Cargo.toml</h3>
       <pre data-wiz-copy><code>[dependencies]
-contextwiz = { git = "https://github.com/BatchRouter/ContextWiz.git", tag = "v0.2.2" }</code></pre>
+contextwiz = { git = "https://github.com/BatchRouter/ContextWiz.git", tag = "v0.2.3" }</code></pre>
       <h3>Attach a basic menu to an egui response</h3>
       <p>Pass absolute paths for the selection. Skip native actions in virtual folders and read-only pickers. On Windows, pass the owning window’s HWND as an <code>isize</code> on its UI thread.</p>
       <pre data-wiz-copy><code>fn file_menu(

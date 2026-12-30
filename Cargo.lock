@@ -610,7 +610,7 @@ dependencies = [
 
 [[package]]
 name = "contextwiz"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "egui",
  "image",
@@ -628,7 +628,7 @@ dependencies = [
 
 [[package]]
 name = "contextwiz-studio"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "contextwiz",
  "eframe",

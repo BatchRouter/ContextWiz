@@ -25,3 +25,5 @@ python3 -m http.server 8000 --directory _site
 ```
 
 Open [the local preview](http://localhost:8000/) and try each platform and menu action. The demo only changes explanatory text.
+
+After updating the DesignWiz pin, inspect the generated head in `_site/index.html`. Check that the canonical URL, Open Graph and Twitter cards point to ContextWiz, that the screenshot loads from `studio.png`, and that the single SoftwareApplication entry matches the desktop version. Verify the page at 320, 360, 768 and 1400 pixels.

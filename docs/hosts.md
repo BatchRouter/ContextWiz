@@ -1,5 +1,7 @@
 # Add a configurable file menu
 
+When a user searches or opens a group, ContextWiz limits shortcuts to matching commands in that view. At the top level, shortcuts for commands inside groups are still available. After navigating to a row with the arrow keys, press Enter or Space to activate it. While typing a search, Space separates words and Enter selects the result.
+
 The editor and your host read the same local profile. The editor is optional. When there is no profile, the engine uses the commands your app supplies and the applicable built-in actions.
 
 ## Choose a boundary

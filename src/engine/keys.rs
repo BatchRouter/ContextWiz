@@ -44,11 +44,21 @@ fn shortcut_event(event: &Event, want: Modifiers, key: Key) -> bool {
 }
 
 pub(super) fn shortcut(ui: &Ui, rows: &[Row<'_>], nav: &Navigation) -> Option<String> {
+    let query = nav.query.to_lowercase();
     ui.input_mut(|input| {
         for row in rows
             .iter()
             .filter(|row| row.enabled && !row.shortcut.is_empty())
         {
+            // A filtered view or an open group must not dispatch a hidden
+            // command. At the root, shortcuts for submenu items still work.
+            if !query.is_empty() {
+                if !row.matches(&query) {
+                    continue;
+                }
+            } else if !nav.group.is_empty() && row.group != nav.group {
+                continue;
+            }
             let Some((modifiers, key)) = parse(row.shortcut) else {
                 continue;
             };
@@ -96,12 +106,25 @@ impl Navigation {
 
     pub fn search(&mut self, ui: &Ui) {
         ui.input_mut(|input| {
+            // A space press may produce both a key event and a text event.
+            // Keep spaces in multi-word searches, but leave a focused menu
+            // row's Space key for navigation.
+            let activate_space =
+                self.cursor.is_some() && self.query.is_empty() && input.key_pressed(Key::Space);
             let modified = input.modifiers.command || input.modifiers.ctrl || input.modifiers.alt;
             if !modified {
+                if !self.query.is_empty() {
+                    // egui also activates a focused button on Space. Consume
+                    // the key while keeping the accompanying text below.
+                    input.consume_key(Modifiers::NONE, Key::Space);
+                }
                 input.events.retain(|event| {
                     let Event::Text(text) = event else {
                         return true;
                     };
+                    if activate_space && text == " " {
+                        return false;
+                    }
                     for c in text.chars().filter(|ch| !ch.is_control()) {
                         if self.query.len() < 128 {
                             self.query.push(c);
@@ -162,7 +185,10 @@ impl Navigation {
             }
             let index = self.cursor.unwrap_or(indices[0]);
             let group = root && !entries[index].group.is_empty();
-            if self.cursor.is_some() && key(Key::Enter) || group && key(Key::ArrowRight) {
+            if self.cursor.is_some()
+                && (key(Key::Enter) || self.query.is_empty() && key(Key::Space))
+                || group && key(Key::ArrowRight)
+            {
                 Some(index)
             } else {
                 None

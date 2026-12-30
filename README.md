@@ -8,7 +8,7 @@
 
 **Windows x64, Linux x64 and macOS 12 or later · ExeWiz**
 
-Download [ContextWiz-Setup.ewz](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.2/ContextWiz-Setup.ewz) and check its [SHA-256](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.2/SHA256SUMS). In a terminal with [ExeWiz](https://github.com/BatchRouter/ExeWiz/releases/latest) on your PATH, run this from the download folder.
+Download [ContextWiz-Setup.ewz](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/ContextWiz-Setup.ewz) and check its [SHA-256](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/SHA256SUMS). In a terminal with [ExeWiz](https://github.com/BatchRouter/ExeWiz/releases/latest) on your PATH, run this from the download folder.
 
 ```sh
 ewiz install ContextWiz-Setup.ewz
@@ -16,16 +16,16 @@ ewiz install ContextWiz-Setup.ewz
 
 Open **ContextWiz** and check that the menu playground opens. You can also use a portable archive.
 
-[Website](https://batchrouter.github.io/ContextWiz/) · [Manual](https://batchrouter.github.io/DocWiz/contextwiz/) · [Release notes](docs/releases/0.2.2.md) · [Rust API](#integrate) · [Product icons](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.2/contextwiz-icons-0.2.2.zip)
+[Website](https://batchrouter.github.io/ContextWiz/) · [Manual](https://batchrouter.github.io/DocWiz/contextwiz/) · [Release notes](docs/releases/0.2.3.md) · [Rust API](#integrate) · [Product icons](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/contextwiz-icons-0.2.3.zip)
 
 | System | Download |
 | --- | --- |
-| All platforms with [ExeWiz](https://github.com/BatchRouter/ExeWiz/releases/latest) | [ContextWiz-Setup.ewz](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.2/ContextWiz-Setup.ewz) |
-| Windows x64 | [Portable ZIP](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.2/contextwiz-windows-x64.zip) |
-| Linux x64 | [Portable tar.gz](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.2/contextwiz-linux-x64.tar.gz) |
-| macOS 12 or later | [Apple silicon](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.2/contextwiz-macos-apple-silicon.tar.gz) · [Intel](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.2/contextwiz-macos-intel.tar.gz) |
+| All platforms with [ExeWiz](https://github.com/BatchRouter/ExeWiz/releases/latest) | [ContextWiz-Setup.ewz](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/ContextWiz-Setup.ewz) |
+| Windows x64 | [Portable ZIP](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/contextwiz-windows-x64.zip) |
+| Linux x64 | [Portable tar.gz](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/contextwiz-linux-x64.tar.gz) |
+| macOS 12 or later | [Apple silicon](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/contextwiz-macos-apple-silicon.tar.gz) · [Intel](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/contextwiz-macos-intel.tar.gz) |
 
-Verify downloads against [SHA256SUMS](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.2/SHA256SUMS). The builds are unsigned or ad hoc signed. The Mac app is not notarized.
+Verify downloads against [SHA256SUMS](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/SHA256SUMS). The builds are unsigned or ad hoc signed. The Mac app is not notarized.
 
 Open the EWZ package in ExeWiz or extract the archive for your system and launch ContextWiz. The editor runs on demand. Saving changes the menu in applications that use the ContextWiz 0.2 profile API. It leaves Explorer, Finder and other system menus alone.
 
@@ -50,7 +50,7 @@ Add ContextWiz alongside egui 0.34 in your Cargo manifest. Use Rust 1.92 or newe
 
 ```toml
 [dependencies]
-contextwiz = { git = "https://github.com/BatchRouter/ContextWiz.git", tag = "v0.2.2" }
+contextwiz = { git = "https://github.com/BatchRouter/ContextWiz.git", tag = "v0.2.3" }
 ```
 
 The library can run without the editor. The [profile integration guide](docs/hosts.md) shows how to register commands, present the saved profile and handle follow-up dialogs. The original API below gives the host full control of row order.

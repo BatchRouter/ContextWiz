@@ -155,6 +155,64 @@ fn keyboard_search_enters_groups_and_skips_disabled_commands() {
 }
 
 #[test]
+fn filtered_and_grouped_menus_do_not_dispatch_hidden_shortcuts() {
+    let ctx = Context::default();
+    let mut profile = Profile::default();
+    let mut remove = Command::new("remove", "Remove");
+    remove.shortcut = "Delete".into();
+    let commands = [Command::new("copy", "Copy path"), remove];
+    profile.sync(&commands);
+    profile.items[0].group = "Files".into();
+    for event in [
+        press(Key::ArrowDown),
+        press(Key::ArrowRight),
+        press(Key::Delete),
+    ] {
+        assert_eq!(frame(&ctx, &profile, &commands, vec![event]), None);
+    }
+    let ctx = Context::default();
+    frame(&ctx, &profile, &commands, vec![Event::Text("copy".into())]);
+    assert_eq!(
+        frame(&ctx, &profile, &commands, vec![press(Key::Delete)]),
+        None
+    );
+    assert_eq!(
+        frame(
+            &Context::default(),
+            &profile,
+            &commands,
+            vec![press(Key::Delete)]
+        )
+        .as_deref(),
+        Some("remove")
+    );
+}
+
+#[test]
+fn focused_space_selects_the_row_and_search_accepts_spaces() {
+    let profile = Profile::default();
+    let commands = [
+        Command::new("copy", "Copy"),
+        Command::new("path", "Copy path"),
+    ];
+    let ctx = Context::default();
+    frame(&ctx, &profile, &commands, vec![press(Key::End)]);
+    let space = || vec![press(Key::Space), Event::Text(" ".into())];
+    assert_eq!(
+        frame(&ctx, &profile, &commands, space()).as_deref(),
+        Some("path")
+    );
+    let ctx = Context::default();
+    frame(&ctx, &profile, &commands, vec![Event::Text("copy".into())]);
+    assert_eq!(frame(&ctx, &profile, &commands, space()), None);
+    frame(&ctx, &profile, &commands, vec![Event::Text("path".into())]);
+    assert_eq!(
+        frame(&ctx, &profile, &commands, vec![press(Key::Enter)]).as_deref(),
+        Some("path")
+    );
+}
+
+#[test]
 fn shortcuts_respect_modifiers_and_disabled_state() {
     let ctx = Context::default();
     let mut cmd = Command::new("open", "Open");

@@ -108,7 +108,18 @@ fn frame(
     commands: &[Command],
     events: Vec<Event>,
 ) -> Option<String> {
+    frame_with_modifiers(ctx, profile, commands, Modifiers::NONE, events)
+}
+
+fn frame_with_modifiers(
+    ctx: &Context,
+    profile: &Profile,
+    commands: &[Command],
+    modifiers: Modifiers,
+    events: Vec<Event>,
+) -> Option<String> {
     let input = RawInput {
+        modifiers,
         events,
         screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(200., 180.))),
         ..RawInput::default()
@@ -208,6 +219,53 @@ fn focused_space_selects_the_row_and_search_accepts_spaces() {
     frame(&ctx, &profile, &commands, vec![Event::Text("path".into())]);
     assert_eq!(
         frame(&ctx, &profile, &commands, vec![press(Key::Enter)]).as_deref(),
+        Some("path")
+    );
+}
+
+#[test]
+fn filtered_group_matches_by_label_group_and_shortcut() {
+    let mut profile = Profile::default();
+    let mut remove = Command::new("remove", "Remove");
+    remove.shortcut = "Delete".into();
+    let commands = [remove];
+    profile.sync(&commands);
+    profile.items[0].group = "File operations".into();
+    for query in ["REMOVE", "OpErAtIoNs", "DeLeTe"] {
+        let ctx = Context::default();
+        frame(&ctx, &profile, &commands, vec![Event::Text(query.into())]);
+        assert_eq!(
+            frame(&ctx, &profile, &commands, vec![press(Key::Delete)]).as_deref(),
+            Some("remove"),
+            "{query}"
+        );
+    }
+}
+
+#[test]
+fn shift_space_preserves_advanced_navigation_and_multiword_search() {
+    let profile = Profile::default();
+    let mut advanced = Command::new("path", "Copy path");
+    advanced.advanced = true;
+    let commands = [Command::new("copy", "Copy"), advanced];
+    let shifted = |ctx: &Context, events: Vec<Event>| {
+        frame_with_modifiers(ctx, &profile, &commands, Modifiers::SHIFT, events)
+    };
+    let space = || {
+        vec![
+            key_mod(Key::Space, Modifiers::SHIFT),
+            Event::Text(" ".into()),
+        ]
+    };
+    let ctx = Context::default();
+    shifted(&ctx, vec![key_mod(Key::End, Modifiers::SHIFT)]);
+    assert_eq!(shifted(&ctx, space()).as_deref(), Some("path"));
+    let ctx = Context::default();
+    shifted(&ctx, vec![Event::Text("Copy".into())]);
+    assert_eq!(shifted(&ctx, space()), None);
+    shifted(&ctx, vec![Event::Text("path".into())]);
+    assert_eq!(
+        shifted(&ctx, vec![key_mod(Key::Enter, Modifiers::SHIFT)]).as_deref(),
         Some("path")
     );
 }

@@ -19,7 +19,7 @@
 <main id="main" tabindex="-1">
   <section class="frame hero" aria-labelledby="headline">
     <div>
-      <a class="version" href="https://github.com/BatchRouter/ContextWiz/releases/tag/v0.2.0"><img src="assets/contextwiz.svg" alt="" width="28" height="28"> ContextWiz 0.2.0 ↗</a>
+      <a class="version" href="https://github.com/BatchRouter/ContextWiz/releases/tag/v0.2.1"><img src="assets/contextwiz.svg" alt="" width="28" height="28"> ContextWiz 0.2.1 ↗</a>
       <h1 id="headline">Your right-click.<em>Your rules.</em></h1>
       <p>Design file menus for compatible Wiz apps. Pick what appears for a folder, a photo or a group of files, then try it in the live preview.</p>
       <div class="actions">
@@ -66,24 +66,24 @@
       <h2 id="download">Get ContextWiz Studio</h2>
       <p>The standalone editor saves profiles for apps that use ContextWiz. Your system’s file manager keeps its own menus.</p>
       <p>Already use <a href="https://batchrouter.github.io/ExeWiz/">ExeWiz</a>? Open this package with it to install Studio.</p>
-      <a class="package" href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.0/ContextWiz-Setup.ewz">Download .ewz ↓</a>
+      <a class="package" href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.1/ContextWiz-Setup.ewz">Download .ewz ↓</a>
     </div>
     <div class="downloads">
       <h3>Portable downloads</h3>
       <div>
-        <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.0/contextwiz-windows-x64.zip">Windows <span>x64 · ZIP ↓</span></a>
+        <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.1/contextwiz-windows-x64.zip">Windows <span>x64 · ZIP ↓</span></a>
         <p>Extract the ZIP and open <code>contextwiz.exe</code>.</p>
       </div>
       <div>
-        <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.0/contextwiz-linux-x64.tar.gz">Linux <span>x64 · TAR.GZ ↓</span></a>
+        <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.1/contextwiz-linux-x64.tar.gz">Linux <span>x64 · TAR.GZ ↓</span></a>
         <p>Extract the archive. Run <code>./contextwiz</code> from that folder.</p>
       </div>
       <div>
-        <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.0/contextwiz-macos-apple-silicon.tar.gz">macOS <span>Apple silicon · TAR.GZ ↓</span></a>
-        <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.0/contextwiz-macos-intel.tar.gz">macOS <span>Intel · TAR.GZ ↓</span></a>
+        <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.1/contextwiz-macos-apple-silicon.tar.gz">macOS <span>Apple silicon · TAR.GZ ↓</span></a>
+        <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.1/contextwiz-macos-intel.tar.gz">macOS <span>Intel · TAR.GZ ↓</span></a>
         <p>On macOS 12 or later, extract the archive and move <code>ContextWiz.app</code> to Applications. The app is locally signed and has no Apple notarization.</p>
       </div>
-      <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.0/SHA256SUMS">SHA-256 checksums ↗</a>
+      <a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.1/SHA256SUMS">SHA-256 checksums ↗</a>
     </div>
   </section>
   <section class="frame studio" aria-labelledby="profiles">
@@ -129,12 +129,12 @@
       <h2 id="add">Build with Rust</h2>
       <p>Embed the Apache 2.0 engine in an egui 0.34.3 app with Rust 1.92 or newer. The library works independently of Studio.</p>
       <a href="https://github.com/BatchRouter/ContextWiz/blob/main/docs/hosts.md">Profile integration guide ↗</a>
-      <p><a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.0/contextwiz-icons-0.2.0.zip">Product icons ↓</a></p>
+      <p><a href="https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.1/contextwiz-icons-0.2.1.zip">Product icons ↓</a></p>
     </div>
     <div class="code">
       <h3>Cargo.toml</h3>
       <pre data-wiz-copy><code>[dependencies]
-contextwiz = { git = "https://github.com/BatchRouter/ContextWiz.git", tag = "v0.2.0" }</code></pre>
+contextwiz = { git = "https://github.com/BatchRouter/ContextWiz.git", tag = "v0.2.1" }</code></pre>
       <h3>Attach a basic menu to an egui response</h3>
       <p>Pass absolute paths for the selection. Skip native actions in virtual folders and read-only pickers. On Windows, pass the owning window’s HWND as an <code>isize</code> on its UI thread.</p>
       <pre data-wiz-copy><code>fn file_menu(

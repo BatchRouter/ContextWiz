@@ -6,7 +6,9 @@
 
 ## Install
 
-**Windows x64, Linux x64 and macOS 12 or later · ExeWiz**
+**Windows x64, Linux x64 and macOS 12 or later**
+
+On macOS 12, use the Apple silicon or Intel archive below. The [ExeWiz desktop launcher](https://github.com/BatchRouter/ExeWiz#install) requires macOS 13 or later.
 
 Download [ContextWiz-Setup.ewz](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/ContextWiz-Setup.ewz) and check its [SHA-256](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/SHA256SUMS). In a terminal with [ExeWiz](https://github.com/BatchRouter/ExeWiz/releases/latest) on your PATH, run this from the download folder.
 
@@ -20,7 +22,7 @@ Open **ContextWiz** and check that the menu playground opens. You can also use a
 
 | System | Download |
 | --- | --- |
-| All platforms with [ExeWiz](https://github.com/BatchRouter/ExeWiz/releases/latest) | [ContextWiz-Setup.ewz](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/ContextWiz-Setup.ewz) |
+| Windows x64, Linux x64 and macOS 13 or later with [ExeWiz](https://github.com/BatchRouter/ExeWiz/releases/latest) | [ContextWiz-Setup.ewz](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/ContextWiz-Setup.ewz) |
 | Windows x64 | [Portable ZIP](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/contextwiz-windows-x64.zip) |
 | Linux x64 | [Portable tar.gz](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/contextwiz-linux-x64.tar.gz) |
 | macOS 12 or later | [Apple silicon](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/contextwiz-macos-apple-silicon.tar.gz) · [Intel](https://github.com/BatchRouter/ContextWiz/releases/download/v0.2.3/contextwiz-macos-intel.tar.gz) |
